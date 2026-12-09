@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project FIREWALL — Cyber Threat Operations Center</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <h1>FIREWALL</h1>
+          <span class="brand-sub">Threat Defense SOC</span>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="Primary Navigation">
+        <button class="nav-item active" data-tab="overview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <span>Command Overview</span>
+        </button>
+        <button class="nav-item" data-tab="phishing">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          <span>Phishing Detector</span>
+        </button>
+        <button class="nav-item" data-tab="url">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span>URL Inspector</span>
+        </button>
+        <button class="nav-item" data-tab="logs">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+          <span>Log Monitor</span>
+        </button>
+        <button class="nav-item" data-tab="incidents">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span>Incident Console</span>
+          <span class="nav-badge" id="open-incident-badge">0</span>
+        </button>
+        <button class="nav-item" data-tab="assistant">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>Security Assistant</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-card">
+          <div class="status-row">
+            <span class="dot" id="backend-dot"></span>
+            <span id="backend-status-text">Connecting...</span>
+          </div>
+          <div class="integration-pills" id="integration-pills">
+            <span class="pill">AI: --</span>
+            <span class="pill">DB: --</span>
+            <span class="pill">VT: --</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle Menu">☰</button>
+          <div>
+            <h2 id="page-title">Command Overview</h2>
+            <p class="page-subtitle" id="page-subtitle">Real-time threat telemetry, inspection modules, and incident response</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-ghost btn-sm" id="refresh-all-btn" title="Refresh status and incidents">
+            ↻ Sync Telemetry
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- 1. OVERVIEW TAB -->
+        <section class="tab-panel active" id="tab-overview">
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <span class="kpi-label">Total Incidents</span>
+              <strong class="kpi-value" id="kpi-total">0</strong>
+              <span class="kpi-foot">All logged detections</span>
+            </article>
+            <article class="kpi-card kpi-critical">
+              <span class="kpi-label">Critical &amp; High</span>
+              <strong class="kpi-value" id="kpi-severe">0</strong>
+              <span class="kpi-foot">Priority threats</span>
+            </article>
+            <article class="kpi-card kpi-warn">
+              <span class="kpi-label">Open / Investigating</span>
+              <strong class="kpi-value" id="kpi-open">0</strong>
+              <span class="kpi-foot">Awaiting resolution</span>
+            </article>
+            <article class="kpi-card kpi-ok">
+              <span class="kpi-label">Resolved</span>
+              <strong class="kpi-value" id="kpi-resolved">0</strong>
+              <span class="kpi-foot">Mitigated alerts</span>
+            </article>
+          </div>
+
+          <div class="overview-grid">
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Quick Threat Scanners</h3>
+                <span class="muted">Jump directly into an analysis tool</span>
+              </div>
+              <div class="quick-actions-grid">
+                <button class="quick-card" data-jump="phishing">
+                  <span class="quick-title">Analyze Email / SMS</span>
+                  <span class="quick-desc">Detect social engineering, urgency traps, and credential harvesting.</span>
+                </button>
+                <button class="quick-card" data-jump="url">
+                  <span class="quick-title">Inspect Suspicious URL</span>
+                  <span class="quick-desc">Run structural heuristics, VirusTotal lookup, and AI risk scoring.</span>
+                </button>
+                <button class="quick-card" data-jump="logs">
+                  <span class="quick-title">Scan Server Logs</span>
+                  <span class="quick-desc">Detect SSH brute force, SQL injection, exfiltration, and traversal probes.</span>
+                </button>
+                <button class="quick-card" data-jump="assistant">
+                  <span class="quick-title">Ask Security Assistant</span>
+                  <span class="quick-desc">Get tailored containment steps grounded in your recent incidents.</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Severity Distribution</h3>
+                <span class="muted" id="dist-total-label">0 total</span>
+              </div>
+              <div class="dist-bars" id="severity-distribution"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Recent Security Incidents</h3>
+              <button class="btn btn-ghost btn-sm" data-jump="incidents">View All →</button>
+            </div>
+            <div id="overview-recent-incidents" class="recent-list">
+              <p class="empty-state">No incidents recorded yet. Run a scan or add a manual incident to get started.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. PHISHING DETECTOR TAB -->
+        <section class="tab-panel" id="tab-phishing">
+          <div class="split-layout">
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Email / Message Inspector</h3>
+                <div class="btn-group">
+                  <button class="btn btn-ghost btn-sm" id="sample-phishing-btn">Load Phishing Sample</button>
+                  <button class="btn btn-ghost btn-sm" id="sample-safe-email-btn">Load Safe Sample</button>
+                </div>
+              </div>
+              <form id="phishing-form" class="stack-form">
+                <label for="phishing-input" class="field-label">Paste suspicious email, SMS, or chat message</label>
+                <textarea id="phishing-input" rows="10" placeholder="e.g., URGENT: Your account has been suspended! Click http://192.168.1.44/verify-kyc immediately to avoid permanent closure..."></textarea>
+                <div class="form-actions">
+                  <button type="button" class="btn btn-ghost" id="clear-phishing-btn">Clear</button>
+                  <button type="submit" class="btn btn-primary" id="phishing-submit-btn">Analyze Message</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="panel" id="phishing-result-panel">
+              <div class="panel-header">
+                <h3>Analysis Verdict</h3>
+                <span class="muted" id="phishing-mode-tag">Ready</span>
+              </div>
+              <div id="phishing-result" class="result-placeholder">
+                Submit a message to inspect phishing indicators, confidence score, and defensive recommendations.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. URL INSPECTOR TAB -->
+        <section class="tab-panel" id="tab-url">
+          <div class="panel">
+            <div class="panel-header">
+              <h3>URL Threat Inspector</h3>
+              <div class="btn-group">
+                <button class="btn btn-ghost btn-sm url-sample" data-url="http://secure-login-update@198.51.100.42/bank/verify?session=99482736451234567890">High-Risk Sample</button>
+                <button class="btn btn-ghost btn-sm url-sample" data-url="https://docs.python.org/3/library/sqlite3.html">Safe Sample</button>
+              </div>
+            </div>
+            <form id="url-form" class="inline-form">
+              <input type="text" id="url-input" placeholder="https://example.com/login or http://..." autocomplete="off" />
+              <button type="submit" class="btn btn-primary" id="url-submit-btn">Inspect URL</button>
+            </form>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Risk Assessment &amp; Telemetry</h3>
+              <span class="muted" id="url-mode-tag">Ready</span>
+            </div>
+            <div id="url-result" class="result-placeholder">
+              Enter any URL above to check structural heuristics, VirusTotal telemetry (if configured), and threat risk score.
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. LOG MONITOR TAB -->
+        <section class="tab-panel" id="tab-logs">
+          <div class="split-layout">
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Security Log Stream</h3>
+                <div class="btn-group">
+                  <button class="btn btn-ghost btn-sm" id="sample-logs-btn">Load Attack Logs</button>
+                  <label class="btn btn-ghost btn-sm file-btn">
+                    Upload .log/.txt
+                    <input type="file" id="log-file-input" accept=".log,.txt,.csv" hidden />
+                  </label>
+                </div>
+              </div>
+              <form id="logs-form" class="stack-form">
+                <label for="logs-input" class="field-label">Paste server, SSH, or web access logs</label>
+                <textarea id="logs-input" class="mono-textarea" rows="12" placeholder="Dec 08 10:15:01 srv sshd[102]: Failed password for root from 203.0.113.55 port 22 ssh2"></textarea>
+                <div class="form-actions">
+                  <button type="button" class="btn btn-ghost" id="clear-logs-btn">Clear</button>
+                  <button type="submit" class="btn btn-primary" id="logs-submit-btn">Scan Logs</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h3>Detected Anomalies</h3>
+                <span class="muted" id="logs-summary-tag">Awaiting scan</span>
+              </div>
+              <div id="logs-result" class="result-placeholder">
+                Scan logs to detect brute force login attempts, SQL injection payloads, privilege escalation, and exploit probes.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. INCIDENT CONSOLE TAB -->
+        <section class="tab-panel" id="tab-incidents">
+          <div class="panel">
+            <div class="panel-header wrap">
+              <h3>Incident Management Console</h3>
+              <div class="toolbar">
+                <input type="search" id="incident-search" placeholder="Search target or summary..." />
+                <select id="incident-severity-filter" aria-label="Filter by severity">
+                  <option value="">All Severities</option>
+                  <option value="Critical">Critical</option>
+                  <option value="High">High</option>
+                  <option value="Medium">Medium</option>
+                  <option value="Low">Low</option>
+                </select>
+                <select id="incident-status-filter" aria-label="Filter by status">
+                  <option value="">All Statuses</option>
+                  <option value="Open">Open</option>
+                  <option value="Investigating">Investigating</option>
+                  <option value="Resolved">Resolved</option>
+                  <option value="False Positive">False Positive</option>
+                </select>
+                <button class="btn btn-primary btn-sm" id="open-new-incident-modal">+ New Incident</button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="incident-table">
+                <thead>
+                  <tr>
+                    <th>Severity</th>
+                    <th>Category</th>
+                    <th>Target</th>
+                    <th>Summary &amp; Recommendation</th>
+                    <th>Status</th>
+                    <th>Detected</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="incidents-tbody">
+                  <tr><td colspan="7" class="empty-cell">Loading incidents...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. AI ASSISTANT TAB -->
+        <section class="tab-panel" id="tab-assistant">
+          <div class="panel assistant-panel">
+            <div class="panel-header">
+              <div>
+                <h3>Project FIREWALL Security Assistant</h3>
+                <span class="muted">Context-aware guidance grounded in your active incidents</span>
+              </div>
+              <button class="btn btn-ghost btn-sm" id="clear-chat-btn">Reset Chat</button>
+            </div>
+
+            <div class="prompt-chips">
+              <button class="chip" data-prompt="Summarize our current active incidents and tell me what to prioritize first.">Summarize active threats</button>
+              <button class="chip" data-prompt="How should we contain a repeated SSH brute force attack?">SSH brute force containment</button>
+              <button class="chip" data-prompt="What steps should a user take after clicking a phishing link?">Phishing response checklist</button>
+              <button class="chip" data-prompt="How do we remediate SQL injection vulnerabilities detected in logs?">Fix SQL injection</button>
+            </div>
+
+            <div class="chat-feed" id="chat-feed">
+              <div class="chat-msg assistant">
+                <div class="chat-bubble">
+                  <strong>FIREWALL Assistant</strong>
+                  <p>I'm connected to your incident telemetry. Ask me to explain a threat, prioritize open alerts, or generate step-by-step containment advice.</p>
+                </div>
+              </div>
+            </div>
+
+            <form id="assistant-form" class="chat-input-bar">
+              <input type="text" id="assistant-input" placeholder="Ask a cybersecurity question or reference an active incident..." autocomplete="off" />
+              <button type="submit" class="btn btn-primary" id="assistant-submit-btn">Send</button>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- New Incident Modal -->
+  <div class="modal-backdrop hidden" id="incident-modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-header">
+        <h3 id="modal-title">Log Security Incident</h3>
+        <button class="btn btn-ghost btn-sm" id="close-modal-btn" aria-label="Close">✕</button>
+      </div>
+      <form id="new-incident-form" class="stack-form">
+        <div class="two-col">
+          <div>
+            <label class="field-label" for="new-inc-category">Category</label>
+            <select id="new-inc-category" required>
+              <option value="Phishing">Phishing</option>
+              <option value="Malicious URL">Malicious URL</option>
+              <option value="Log Anomaly">Log Anomaly</option>
+              <option value="Unauthorized Access">Unauthorized Access</option>
+              <option value="Malware">Malware</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="new-inc-severity">Severity</label>
+            <select id="new-inc-severity" required>
+              <option value="Critical">Critical</option>
+              <option value="High" selected>High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="field-label" for="new-inc-target">Target (IP, URL, User, or Asset)</label>
+          <input type="text" id="new-inc-target" required placeholder="e.g., 203.0.113.55 or payroll-portal.example" />
+        </div>
+        <div>
+          <label class="field-label" for="new-inc-summary">Summary</label>
+          <textarea id="new-inc-summary" rows="3" required placeholder="Describe what happened..."></textarea>
+        </div>
+        <div>
+          <label class="field-label" for="new-inc-rec">Recommendation</label>
+          <textarea id="new-inc-rec" rows="2" placeholder="Recommended defensive action..."></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" id="cancel-modal-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Record Incident</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
